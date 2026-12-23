@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { FacultyService } from '../../../core/services/faculty.service';
@@ -18,7 +18,7 @@ export class FacultyListComponent implements OnInit, OnDestroy {
   private searchSubject = new Subject<string>();
   private destroy$ = new Subject<void>();
 
-  constructor(private facultyService: FacultyService) {}
+  constructor(private facultyService: FacultyService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.loadFaculty();
@@ -26,12 +26,12 @@ export class FacultyListComponent implements OnInit, OnDestroy {
       debounceTime(300), distinctUntilChanged(),
       switchMap(query => query ? this.facultyService.search(query) : this.facultyService.getAll()),
       takeUntil(this.destroy$)
-    ).subscribe(results => { this.faculty = results; this.isLoading = false; });
+    ).subscribe(results => { this.faculty = results; this.isLoading = false; this.cdr.detectChanges(); });
   }
 
   loadFaculty(): void {
     this.isLoading = true;
-    this.facultyService.getAll().pipe(takeUntil(this.destroy$)).subscribe(f => { this.faculty = f; this.isLoading = false; });
+    this.facultyService.getAll().pipe(takeUntil(this.destroy$)).subscribe(f => { this.faculty = f; this.isLoading = false; this.cdr.detectChanges(); });
   }
 
   onSearch(query: string): void { this.searchSubject.next(query); }

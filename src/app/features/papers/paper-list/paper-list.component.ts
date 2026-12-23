@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { PaperService } from '../../../core/services/paper.service';
@@ -24,7 +24,7 @@ export class PaperListComponent implements OnInit, OnDestroy {
   statuses = Object.values(PaperStatus);
   private destroy$ = new Subject<void>();
 
-  constructor(private paperService: PaperService) {}
+  constructor(private paperService: PaperService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void { this.loadPapers(); }
 
@@ -39,6 +39,7 @@ export class PaperListComponent implements OnInit, OnDestroy {
       this.total = res.total;
       this.isLoading = false;
       this.isLoadingMore = false;
+      this.cdr.detectChanges();
     });
   }
 

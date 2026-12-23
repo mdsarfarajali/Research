@@ -17,7 +17,7 @@ const paperSchema = new mongoose.Schema({
   citations: { type: Number, default: 0 },
   views: { type: Number, default: 0 },
   downloads: { type: Number, default: 0 }
-}, { timestamps: true });
+}, { timestamps: true, collection: 'paper' });
 
 paperSchema.set('toJSON', {
   virtuals: true,

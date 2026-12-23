@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PaperService } from '../../../core/services/paper.service';
@@ -16,7 +16,7 @@ export class PaperSubmitComponent {
   isSuccess = false;
   categories = Object.entries(PaperCategory).map(([key, value]) => ({ label: key.replace(/([A-Z])/g, ' $1').trim(), value }));
 
-  constructor(private fb: FormBuilder, private paperService: PaperService, private router: Router) {
+  constructor(private fb: FormBuilder, private paperService: PaperService, private router: Router, private cdr: ChangeDetectorRef) {
     this.submitForm = this.fb.group({
       title: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(200)]],
       abstract: ['', [Validators.required, Validators.minLength(50), Validators.maxLength(2000)]],
@@ -42,8 +42,8 @@ export class PaperSubmitComponent {
     this.isLoading = true;
     const val = this.submitForm.value;
     this.paperService.submitPaper({ ...val, authors: val.authors.filter((a: string) => a.trim()), keywords: val.keywords.filter((k: string) => k.trim()) }).subscribe({
-      next: () => { this.isSuccess = true; this.isLoading = false; setTimeout(() => this.router.navigate(['/papers']), 2000); },
-      error: () => { this.isLoading = false; }
+      next: () => { this.isSuccess = true; this.isLoading = false; this.cdr.detectChanges(); setTimeout(() => this.router.navigate(['/papers']), 2000); },
+      error: () => { this.isLoading = false; this.cdr.detectChanges(); }
     });
   }
 

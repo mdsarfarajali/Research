@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FacultyService } from '../../../core/services/faculty.service';
@@ -16,7 +16,7 @@ export class FacultyFormComponent implements OnInit {
   isSaving = false;
   profileId: string | null = null;
 
-  constructor(private fb: FormBuilder, private route: ActivatedRoute, private router: Router, private facultyService: FacultyService) {
+  constructor(private fb: FormBuilder, private route: ActivatedRoute, private router: Router, private facultyService: FacultyService, private cdr: ChangeDetectorRef) {
     this.form = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
@@ -45,6 +45,7 @@ export class FacultyFormComponent implements OnInit {
           this.researchInterests.clear(); p.researchInterests.forEach(r => this.researchInterests.push(this.fb.control(r, Validators.required)));
         }
         this.isLoading = false;
+        this.cdr.detectChanges();
       });
     }
   }
@@ -65,6 +66,6 @@ export class FacultyFormComponent implements OnInit {
     val.specialization = val.specialization.filter((s: string) => s.trim());
     val.researchInterests = val.researchInterests.filter((r: string) => r.trim());
     const obs$ = this.isEditing && this.profileId ? this.facultyService.update(this.profileId, val) : this.facultyService.create(val);
-    obs$.subscribe({ next: () => this.router.navigate(['/faculty']), error: () => this.isSaving = false });
+    obs$.subscribe({ next: () => this.router.navigate(['/faculty']), error: () => { this.isSaving = false; this.cdr.detectChanges(); } });
   }
 }

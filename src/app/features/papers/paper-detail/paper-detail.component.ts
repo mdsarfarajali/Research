@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaperService } from '../../../core/services/paper.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -17,17 +17,17 @@ export class PaperDetailComponent implements OnInit {
   isAdmin = false;
   statuses = Object.values(PaperStatus);
 
-  constructor(private route: ActivatedRoute, private router: Router, private paperService: PaperService, private authService: AuthService) {
+  constructor(private route: ActivatedRoute, private router: Router, private paperService: PaperService, private authService: AuthService, private cdr: ChangeDetectorRef) {
     this.isAdmin = this.authService.hasRole(UserRole.Admin);
   }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
-    if (id) { this.paperService.getPaperById(id).subscribe(p => { this.paper = p || null; this.isLoading = false; }); }
+    if (id) { this.paperService.getPaperById(id).subscribe(p => { this.paper = p || null; this.isLoading = false; this.cdr.detectChanges(); }); }
   }
 
   updateStatus(status: string): void {
-    if (this.paper) { this.paperService.updatePaperStatus(this.paper.id, status as PaperStatus).subscribe(p => { if (p) this.paper = p; }); }
+    if (this.paper) { this.paperService.updatePaperStatus(this.paper.id, status as PaperStatus).subscribe(p => { if (p) this.paper = p; this.cdr.detectChanges(); }); }
   }
 
   deletePaper(): void {
